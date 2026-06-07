@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AidFlow – Distribution Management</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117; --surface: #161b22; --surface2: #1c2230;
+      --border: #30363d; --accent: #f0a500; --accent2: #e05c2e;
+      --green: #2ea043; --blue: #388bfd; --red: #f85149;
+      --text: #e6edf3; --muted: #8b949e;
+      --font-head: 'Syne', sans-serif; --font-body: 'DM Sans', sans-serif;
+    }
+    body { background: var(--bg); color: var(--text); font-family: var(--font-body); }
+    .app { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar { width: 220px; min-height: 100vh; background: var(--surface); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; z-index: 100; }
+    .sidebar-logo { padding: 24px 20px 20px; border-bottom: 1px solid var(--border); }
+    .logo-badge { display: inline-flex; align-items: center; gap: 8px; }
+    .logo-icon { width: 32px; height: 32px; background: var(--accent); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: var(--font-head); font-weight: 800; color: #000; font-size: 14px; }
+    .logo-text { font-family: var(--font-head); font-weight: 800; font-size: 15px; color: var(--text); letter-spacing: 0.02em; }
+    .logo-sub { font-size: 10px; color: var(--muted); letter-spacing: 0.08em; text-transform: uppercase; margin-top: 2px; padding-left: 40px; }
+    .nav-section { padding: 16px 12px 8px; }
+    .nav-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); font-weight: 600; padding: 0 8px; margin-bottom: 6px; }
+    .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 6px; cursor: pointer; transition: all 0.15s; font-size: 13.5px; color: var(--muted); font-weight: 400; border: none; background: none; width: 100%; text-align: left; font-family: var(--font-body); }
+    .nav-item:hover { background: var(--surface2); color: var(--text); }
+    .nav-item.active { background: rgba(240,165,0,0.12); color: var(--accent); font-weight: 500; }
+    .nav-item .icon { font-size: 15px; width: 18px; text-align: center; }
+    .nav-badge { margin-left: auto; background: var(--accent2); color: #fff; font-size: 10px; padding: 1px 6px; border-radius: 10px; font-weight: 600; }
+    .sidebar-footer { margin-top: auto; padding: 16px 12px; border-top: 1px solid var(--border); }
+    .user-card { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 8px; background: var(--surface2); }
+    .avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #000; flex-shrink: 0; }
+    .user-name { font-size: 12px; font-weight: 600; color: var(--text); }
+    .user-role { font-size: 10px; color: var(--muted); }
+
+    /* MAIN */
+    .main { margin-left: 220px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { height: 56px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 28px; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .page-title { font-family: var(--font-head); font-size: 17px; font-weight: 700; }
+    .topbar-right { display: flex; align-items: center; gap: 12px; }
+    .topbar-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 7px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; font-family: var(--font-body); transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+    .topbar-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .topbar-btn.primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+    .topbar-btn.primary:hover { background: #ffb830; }
+    .content { padding: 28px; flex: 1; }
+
+    /* STAT CARDS */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 20px; position: relative; overflow: hidden; transition: border-color 0.2s; }
+    .stat-card:hover { border-color: var(--accent); }
+    .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .stat-card.orange::before { background: var(--accent); }
+    .stat-card.red::before { background: var(--accent2); }
+    .stat-card.green::before { background: var(--green); }
+    .stat-card.blue::before { background: var(--blue); }
+    .stat-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; }
+    .stat-icon { font-size: 18px; opacity: 0.6; }
+    .stat-value { font-family: var(--font-head); font-size: 30px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+    .stat-sub { font-size: 12px; color: var(--muted); }
+    .stat-delta { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; }
+    .stat-delta.up { color: var(--green); }
+    .stat-delta.down { color: var(--red); }
+
+    /* GRID */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+    .grid-3-1 { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+    /* PANEL */
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .panel-title { font-family: var(--font-head); font-size: 14px; font-weight: 700; }
+    .panel-action { font-size: 12px; color: var(--accent); cursor: pointer; }
+    .panel-action:hover { text-decoration: underline; }
+    .panel-body { padding: 16px 20px; }
+
+    /* TABLE */
+    .table { width: 100%; border-collapse: collapse; }
+    .table th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    .table td { padding: 11px 12px; font-size: 13px; border-bottom: 1px solid rgba(48,54,61,0.5); }
+    .table tr:last-child td { border-bottom: none; }
+    .table tr:hover td { background: rgba(255,255,255,0.02); }
+
+    /* BADGES */
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+    .badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+    .badge.completed { background: rgba(46,160,67,0.15); color: #3fb950; }
+    .badge.completed::before { background: #3fb950; }
+    .badge.pending { background: rgba(240,165,0,0.15); color: var(--accent); }
+    .badge.pending::before { background: var(--accent); }
+    .badge.scheduled { background: rgba(56,139,253,0.15); color: var(--blue); }
+    .badge.scheduled::before { background: var(--blue); }
+    .badge.cancelled { background: rgba(248,81,73,0.15); color: var(--red); }
+    .badge.cancelled::before { background: var(--red); }
+
+    /* PROGRESS */
+    .progress-wrap { margin-bottom: 14px; }
+    .progress-top { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .progress-label { font-size: 13px; }
+    .progress-val { font-size: 12px; color: var(--muted); }
+    .progress-bar { height: 6px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 4px; }
+    .fill-orange { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+    .fill-green { background: var(--green); }
+    .fill-blue { background: var(--blue); }
+
+    /* ACTIVITY */
+    .activity-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(48,54,61,0.4); }
+    .activity-item:last-child { border-bottom: none; }
+    .activity-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+    .activity-text { font-size: 13px; line-height: 1.5; flex: 1; }
+    .activity-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* QR */
+    .qr-preview { background: #fff; border-radius: 8px; width: 80px; height: 80px; display: flex; align-items: center; justify-content: center; font-size: 32px; margin: 0 auto 12px; }
+    .qr-instruction { text-align: center; font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .verify-input { background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; color: var(--text); font-size: 13px; width: 100%; margin-top: 14px; margin-bottom: 10px; font-family: var(--font-body); outline: none; }
+    .verify-input:focus { border-color: var(--accent); }
+
+    /* BENEFICIARY */
+    .ben-name { display: flex; align-items: center; gap: 8px; }
+    .ben-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .ben-id { font-size: 11px; color: var(--muted); font-family: monospace; }
+
+    /* WAREHOUSE */
+    .warehouse-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(48,54,61,0.4); }
+    .warehouse-item:last-child { border-bottom: none; }
+    .wh-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+    .wh-info { flex: 1; }
+    .wh-name { font-size: 13px; font-weight: 500; margin-bottom: 3px; }
+    .wh-stock { font-size: 11px; color: var(--muted); }
+    .wh-qty { font-family: var(--font-head); font-size: 16px; font-weight: 700; text-align: right; }
+    .wh-bar { height: 4px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+
+    /* MAP */
+    .map-area { background: var(--surface2); border-radius: 8px; height: 180px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 13px; position: relative; overflow: hidden; }
+    .map-dot { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); opacity: 0.6; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1);opacity:0.6} 50%{transform:scale(1.8);opacity:0.3} }
+    .map-legend { margin-top: 14px; display: flex; gap: 16px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ALERT */
+    .alert-banner { display: flex; align-items: center; gap: 10px; background: rgba(240,165,0,0.08); border: 1px solid rgba(240,165,0,0.25); border-radius: 8px; padding: 10px 14px; margin-bottom: 20px; font-size: 13px; }
+    .alert-dismiss { color: var(--muted); cursor: pointer; font-size: 16px; margin-left: auto; }
+
+    /* FLEX HELPERS */
+    .flex-col { display: flex; flex-direction: column; gap: 20px; }
+
+    /* SCROLLBAR */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    .overflow-x { overflow-x: auto; }
+    .mono { font-family: monospace; font-size: 12px; color: var(--muted); }
+    .fw500 { font-weight: 500; }
+    .text-muted { color: var(--muted); }
+    .last-verified-section { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border); text-align: center; }
+    .last-verified-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-badge">
+        <div class="logo-icon">WD</div>
+        <div>
+          <div class="logo-text">AidFlow</div>
+        </div>
+      </div>
+      <div class="logo-sub">Distribution Management</div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <button class="nav-item active" onclick="setActive(this)"><span class="icon">⊞</span> Dashboard</button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">👥</span> Beneficiaries <span class="nav-badge">3</span></button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">📦</span> Inventory</button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">📋</span> Distributions</button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">📅</span> Scheduling</button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">✅</span> Verification</button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">📊</span> Reports</button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">🗺️</span> Field Map</button>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">System</div>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">⚙️</span> Settings</button>
+      <button class="nav-item" onclick="setActive(this)"><span class="icon">🔔</span> Alerts <span class="nav-badge">5</span></button>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="user-card">
+        <div class="avatar">AO</div>
+        <div class="user-info">
+          <div class="user-name">Amara Osei</div>
+          <div class="user-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title">Operations Dashboard</div>
+      <div class="topbar-right">
+        <button class="topbar-btn">⬇ Export</button>
+        <button class="topbar-btn">📅 Jun 7, 2026</button>
+        <button class="topbar-btn primary">+ New Distribution</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ALERT -->
+      <div class="alert-banner" id="alertBanner">
+        <span style="font-size:16px">⚠️</span>
+        <span><strong>Low stock alert:</strong> Vegetable Oil at Turkana Warehouse is below 50% threshold. Restock required before Jun 10 distribution.</span>
+        <span class="alert-dismiss" onclick="document.getElementById('alertBanner').style.display='none'">✕</span>
+      </div>
+
+      <!-- STAT CARDS -->
+      <div class="stats-grid">
+        <div class="stat-card orange">
+          <div class="stat-header"><span class="stat-label">Total Beneficiaries</span><span class="stat-icon">👥</span></div>
+          <div class="stat-value">24,831</div>
+          <div class="stat-sub"><span class="stat-delta up">↑ 3.2%</span> from last month</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-header"><span class="stat-label">Distributions This Month</span><span class="stat-icon">📦</span></div>
+          <div class="stat-value">147</div>
+          <div class="stat-sub"><span class="stat-delta up">↑ 12</span> vs May 2026</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-header"><span class="stat-label">Coverage Rate</span><span class="stat-icon">✅</span></div>
+          <div class="stat-value">91.4%</div>
+          <div class="stat-sub"><span class="stat-delta down">↓ 0.8%</span> from target</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-header"><span class="stat-label">Tonnes Distributed</span><span class="stat-icon">🚛</span></div>
+          <div class="stat-value">382t</div>
+          <div class="stat-sub"><span class="stat-delta up">↑ 28t</span> this week</div>
+        </div>
+      </div>
+
+      <!-- ROW 1: Distributions + Quick Verify -->
+      <div class="grid-3-1">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Recent & Upcoming Distributions</span>
+            <span class="panel-action">View all →</span>
+          </div>
+          <div class="overflow-x">
+            <table class="table">
+              <thead>
+                <tr><th>ID</th><th>Site</th><th>Date</th><th>Beneficiaries</th><th>Officer</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="mono">DST-0041</td><td class="fw500">Kakuma North</td><td class="text-muted">Jun 7</td><td>412</td><td class="text-muted">A. Mwende</td><td><span class="badge completed">completed</span></td></tr>
+                <tr><td class="mono">DST-0042</td><td class="fw500">Dadaab Camp B</td><td class="text-muted">Jun 7</td><td>287</td><td class="text-muted">M. Hassan</td><td><span class="badge scheduled">in-progress</span></td></tr>
+                <tr><td class="mono">DST-0043</td><td class="fw500">Turkana East</td><td class="text-muted">Jun 8</td><td>534</td><td class="text-muted">J. Ouma</td><td><span class="badge scheduled">scheduled</span></td></tr>
+                <tr><td class="mono">DST-0044</td><td class="fw500">Lodwar Central</td><td class="text-muted">Jun 9</td><td>198</td><td class="text-muted">F. Kimani</td><td><span class="badge scheduled">scheduled</span></td></tr>
+                <tr><td class="mono">DST-0045</td><td class="fw500">Kakuma South</td><td class="text-muted">Jun 10</td><td>321</td><td class="text-muted">D. Wanjiku</td><td><span class="badge pending">pending</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Quick Verify</span></div>
+          <div class="panel-body" style="text-align:center;padding-top:20px">
+            <div class="qr-preview">📷</div>
+            <div class="qr-instruction">Scan beneficiary QR code or enter ID to verify eligibility before distribution</div>
+            <input class="verify-input" placeholder="Enter Beneficiary ID…" />
+            <button class="topbar-btn primary" style="width:100%;justify-content:center">🔍 Verify</button>
+            <div class="last-verified-section">
+              <div class="last-verified-label">Last Verified</div>
+              <div style="font-size:13px;font-weight:500">Amina Hassan</div>
+              <div style="font-size:11px;color:var(--muted)">BEN-11203 · 2 min ago</div>
+              <span class="badge completed" style="margin-top:6px;display:inline-flex">Eligible</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 2: Beneficiaries + Warehouse + Activity -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Recent Registrations</span>
+            <span class="panel-action">Manage →</span>
+          </div>
+          <div class="overflow-x">
+            <table class="table">
+              <thead><tr><th>Beneficiary</th><th>HH Size</th><th>Camp</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div class="ben-name"><div class="ben-avatar" style="background:#f0a50033;color:#f0a500">A</div><div><div style="font-size:13px;font-weight:500">Amina Hassan</div><div class="ben-id">BEN-11203</div></div></div></td>
+                  <td>6</td><td class="text-muted">Kakuma North</td><td><span class="badge completed">verified</span></td>
+                </tr>
+                <tr>
+                  <td><div class="ben-name"><div class="ben-avatar" style="background:#2ea04333;color:#2ea043">J</div><div><div style="font-size:13px;font-weight:500">James Otieno</div><div class="ben-id">BEN-11204</div></div></div></td>
+                  <td>4</td><td class="text-muted">Dadaab B</td><td><span class="badge completed">verified</span></td>
+                </tr>
+                <tr>
+                  <td><div class="ben-name"><div class="ben-avatar" style="background:#388bfd33;color:#388bfd">F</div><div><div style="font-size:13px;font-weight:500">Fatuma Abdi</div><div class="ben-id">BEN-11205</div></div></div></td>
+                  <td>8</td><td class="text-muted">Turkana East</td><td><span class="badge pending">pending</span></td>
+                </tr>
+                <tr>
+                  <td><div class="ben-name"><div class="ben-avatar" style="background:#e05c2e33;color:#e05c2e">P</div><div><div style="font-size:13px;font-weight:500">Peter Mwangi</div><div class="ben-id">BEN-11206</div></div></div></td>
+                  <td>3</td><td class="text-muted">Lodwar</td><td><span class="badge completed">verified</span></td>
+                </tr>
+                <tr>
+                  <td><div class="ben-name"><div class="ben-avatar" style="background:#8b949e33;color:#8b949e">H</div><div><div style="font-size:13px;font-weight:500">Halima Yusuf</div><div class="ben-id">BEN-11207</div></div></div></td>
+                  <td>5</td><td class="text-muted">Kakuma South</td><td><span class="badge pending">pending</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex-col">
+          <!-- WAREHOUSE -->
+          <div class="panel">
+            <div class="panel-header">
+              <span class="panel-title">Warehouse Stock</span>
+              <span class="panel-action">Details →</span>
+            </div>
+            <div class="panel-body">
+              <div class="warehouse-item">
+                <div class="wh-icon" style="background:rgba(240,165,0,0.15)">🌽</div>
+                <div class="wh-info">
+                  <div class="wh-name">Maize Flour</div>
+                  <div class="wh-bar"><div style="width:84%;height:100%;background:var(--green);border-radius:3px"></div></div>
+                  <div class="wh-stock">84% of target</div>
+                </div>
+                <div class="wh-qty">8,240 kg</div>
+              </div>
+              <div class="warehouse-item">
+                <div class="wh-icon" style="background:rgba(56,139,253,0.15)">🫘</div>
+                <div class="wh-info">
+                  <div class="wh-name">Lentils</div>
+                  <div class="wh-bar"><div style="width:61%;height:100%;background:var(--accent);border-radius:3px"></div></div>
+                  <div class="wh-stock">61% of target</div>
+                </div>
+                <div class="wh-qty">3,050 kg</div>
+              </div>
+              <div class="warehouse-item">
+                <div class="wh-icon" style="background:rgba(224,92,46,0.15)">🛢️</div>
+                <div class="wh-info">
+                  <div class="wh-name">Vegetable Oil</div>
+                  <div class="wh-bar"><div style="width:45%;height:100%;background:var(--accent2);border-radius:3px"></div></div>
+                  <div class="wh-stock">45% of target</div>
+                </div>
+                <div class="wh-qty">920 L</div>
+              </div>
+              <div class="warehouse-item">
+                <div class="wh-icon" style="background:rgba(46,160,67,0.15)">🧂</div>
+                <div class="wh-info">
+                  <div class="wh-name">Iodized Salt</div>
+                  <div class="wh-bar"><div style="width:92%;height:100%;background:var(--green);border-radius:3px"></div></div>
+                  <div class="wh-stock">92% of target</div>
+                </div>
+                <div class="wh-qty">1,840 kg</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ACTIVITY FEED -->
+          <div class="panel">
+            <div class="panel-header"><span class="panel-title">Activity Feed</span></div>
+            <div class="panel-body" style="padding:8px 20px">
+              <div class="activity-item">
+                <div class="activity-dot" style="background:#2ea043"></div>
+                <div class="activity-text"><strong>DST-0041</strong> completed at Kakuma North — 412 beneficiaries served<div class="activity-time">2 min ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:#388bfd"></div>
+                <div class="activity-text"><strong>BEN-11207</strong> Halima Yusuf registered by Field Enumerator F. Kimani<div class="activity-time">18 min ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:#f0a500"></div>
+                <div class="activity-text">Inventory restocked — <strong>Maize Flour</strong> +2,400 kg at Central Warehouse<div class="activity-time">1 hr ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:#e05c2e"></div>
+                <div class="activity-text"><strong>DST-0039</strong> flagged: duplicate scan detected at Dadaab Camp A<div class="activity-time">3 hr ago</div></div>
+              </div>
+              <div class="activity-item">
+                <div class="activity-dot" style="background:#2ea043"></div>
+                <div class="activity-text">Monthly report generated for <strong>May 2026</strong> — 12,430 beneficiaries served<div class="activity-time">5 hr ago</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROW 3: Coverage + Map -->
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><span class="panel-title">Camp Coverage — June 2026</span></div>
+          <div class="panel-body">
+            <div class="progress-wrap">
+              <div class="progress-top"><span class="progress-label">Kakuma North</span><span class="progress-val">94%</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-green" style="width:94%"></div></div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-top"><span class="progress-label">Dadaab Camp B</span><span class="progress-val">77%</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-orange" style="width:77%"></div></div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-top"><span class="progress-label">Turkana East</span><span class="progress-val">55%</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-blue" style="width:55%"></div></div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-top"><span class="progress-label">Lodwar Central</span><span class="progress-val">88%</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-green" style="width:88%"></div></div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-top"><span class="progress-label">Kakuma South</span><span class="progress-val">42%</span></div>
+              <div class="progress-bar"><div class="progress-fill fill-orange" style="width:42%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Distribution Sites</span>
+            <span class="panel-action">Open map →</span>
+          </div>
+          <div class="panel-body">
+            <div class="map-area">
+              <div class="map-dot" style="top:30%;left:25%;animation-delay:0s"></div>
+              <div class="map-dot" style="top:55%;left:60%;animation-delay:0.4s"></div>
+              <div class="map-dot" style="top:20%;left:70%;animation-delay:0.8s"></div>
+              <div class="map-dot" style="top:70%;left:35%;animation-delay:1.2s"></div>
+              <div class="map-dot" style="top:45%;left:45%;animation-delay:1.6s"></div>
+              <span style="position:relative;z-index:1">🗺️ Interactive map not loaded in preview</span>
+            </div>
+            <div class="map-legend">
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+                <div class="legend-dot" style="background:var(--green)"></div> Active (3)
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+                <div class="legend-dot" style="background:var(--accent)"></div> Scheduled (2)
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)">
+                <div class="legend-dot" style="background:var(--red)"></div> Alert (1)
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<script>
+  function setActive(el) {
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    el.classList.add('active');
+  }
+</script>
+</body>
+</html>
